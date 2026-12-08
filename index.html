@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint do protótipo</title>
+<meta name="claude:search" content="Blueprint técnico e interativo de um protótipo para prótese transtibial: vista lateral da perna em camadas, com aparência de holograma (pele, músculo, osso, liner, encaixe), peças rotuladas e clicáveis, cartões ilustrados dos equipamentos externos e filtros por módulo e por etapa de montagem. Inclui simulação de um passo com orçamento de latência até o estímulo elétrico, simulador do monitor de encaixe, lista de materiais em dólar ou real e mapa de pinos do microcontrolador. Parece um visualizador de holograma escuro dentro de uma folha técnica com carimbo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engenharia clínica, precisa e calma; cada número com sua origem.
+   IDEA: uma folha de desenho técnico (vista lateral em corte, balões numerados, carimbo) que funciona.
+   PICTURE: a perna em camadas num palco escuro de holograma (pele, músculo, osso, liner, encaixe de carbono); rótulos com nome; o sinal percorre o cabo.
+   COLOUR: papel branco e grafite; quatro cores de módulo (Fit verde-petróleo, Sense cobalto, Rehab vermelhão, Twin ameixa).
+   TYPE: IBM Plex Sans Condensed nos títulos e no desenho, IBM Plex Sans no texto.
+   LAYOUT: desenho e ficha da peça lado a lado no topo; depois simulações, custos, pinos, segurança e carimbo. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf8,#15181b);--bg2:light-dark(#f1f1ec,#1c2024);--ink:light-dark(#1a2028,#e9eae6);
+--mute:light-dark(#59626d,#9ba4ad);--line:light-dark(#d6d8d2,#30373e);--grid:light-dark(rgba(26,32,40,.055),rgba(233,234,230,.05));
+--skin:light-dark(#efe8df,#2b2826);--liner:light-dark(#cdd7dc,#3a4650);--metal:light-dark(#bcc2c8,#5b646d);
+--fit:light-dark(#0b7a69,#40c8af);--sense:light-dark(#2a55c9,#8aabff);--rehab:light-dark(#c63f1e,#ff8464);--twin:light-dark(#7b47ad,#c39ded);--core:light-dark(#3a4450,#c5cdd5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,30px);font-weight:600;margin-bottom:8px}
+h3{font-size:22px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.lead{font-size:18px;color:var(--ink);margin-top:14px}.small,.note{font-size:14px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;border-block:1px solid var(--ink)}
+.figs div{padding:10px 14px 10px 0}@media(max-width:600px){.figs b{font-size:20px}.figs span{font-size:13px;line-height:1.35}}.figs b{display:block;font:600 26px/1.1 "IBM Plex Sans Condensed",sans-serif;white-space:nowrap}.figs span{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;padding:10px 12px;min-height:44px;text-decoration:none;font-size:15px;border-radius:6px}nav.scroll a:hover{background:var(--bg2)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.m-fit{--c:var(--fit)}.m-sense{--c:var(--sense)}.m-rehab{--c:var(--rehab)}.m-twin{--c:var(--twin)}.m-core{--c:var(--core)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink))}
+.chip[aria-pressed=true]{border:2px solid var(--c,var(--ink));background:color-mix(in srgb,var(--c,var(--ink)) 13%,var(--bg))}
+button{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--sense);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:transparent;border-radius:6px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{min-height:42px;padding:0 14px;border:0;background:transparent;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sheet{display:grid;gap:20px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "c" "b"}.sa{grid-area:a}.sb{grid-area:b}.card{grid-area:c;align-self:start}
+@media(min-width:960px){.sheet{grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);grid-template-areas:"a c" "b c"}.card{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}}
+.stage{--fit:#3fe0c0;--sense:#8aaeff;--rehab:#ff8160;--twin:#cda6ff;--core:#e8eef3;--holo:#8fe3ff;position:relative;border-radius:16px;overflow:hidden;color:#e8eef3;border:1px solid #22303a;background:radial-gradient(120% 70% at 52% 38%,#16252f 0%,#0b1217 55%,#060a0d 100%);box-shadow:0 24px 60px -28px rgba(4,10,14,.55)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(143,227,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(143,227,255,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:radial-gradient(75% 60% at 50% 40%,#000 25%,transparent 100%);mask-image:radial-gradient(75% 60% at 50% 40%,#000 25%,transparent 100%)}
+.stbar{position:relative;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:16px 16px 0}
+.stbar h3{font-size:18px;font-weight:600;color:#e8eef3}.stbar h3 span{display:block;margin-top:2px;font:400 13px "IBM Plex Sans",sans-serif;color:#93a8b8}
+.lay{display:flex;flex-wrap:wrap;gap:6px}.lay button{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid #2c3d48;background:rgba(10,18,23,.6);color:#93a8b8;font-size:14px;cursor:pointer}
+.lay button[aria-pressed=true]{color:#e8eef3;border-color:var(--holo);background:rgba(143,227,255,.10)}
+#dw{position:relative;display:block;width:100%;height:auto;max-height:86vh;margin:0 auto}
+#dw text{font-family:"IBM Plex Sans Condensed",sans-serif}
+.skin{fill:var(--holo);fill-opacity:.07;stroke:var(--holo);stroke-width:1.6;stroke-opacity:.85}
+.mus{fill:#ff8160;fill-opacity:.11;stroke:#ff8160;stroke-opacity:.35;stroke-width:1}.fib{fill:none;stroke:#ff8160;stroke-opacity:.28;stroke-width:1}
+.bone{fill:url(#gBone);stroke:#eaf3ff;stroke-opacity:.55;stroke-width:1.1}
+.lin{fill:#bcd6e4;fill-opacity:.13;stroke:#bcd6e4;stroke-opacity:.5;stroke-width:1.3}
+.sock{fill:url(#carbon);fill-opacity:.55;stroke:#d8e2ea;stroke-width:2}.gloss{fill:url(#gGloss)}
+.met{fill:url(#gMetal);stroke:#0b1217;stroke-width:.8}
+.shoe{fill:var(--holo);fill-opacity:.05;stroke:var(--holo);stroke-opacity:.55;stroke-width:1.4}
+.keel{fill:url(#carbon);stroke:#d8e2ea;stroke-width:1.1}
+.cab{fill:none;stroke:#c3d0da;stroke-opacity:.55;stroke-width:1.3;stroke-linecap:round}.cab2{fill:none;stroke:#c3d0da;stroke-opacity:.85;stroke-width:1.8}
+.slb{font-size:13px;fill:#8ea3b3}.sld{fill:none;stroke:#8ea3b3;stroke-opacity:.45;stroke-width:1}#dw.compact .opt{display:none}
+.pf{fill:var(--c);fill-opacity:.35;stroke:var(--c);stroke-width:1.6}.pfs{fill:var(--c)}.pfd{fill:#0c141a;stroke:var(--c);stroke-width:2}
+.pfo{fill:none;stroke:var(--c);stroke-width:1.6;stroke-dasharray:5 4}.ring{fill:none;stroke:var(--c);stroke-width:2}
+.off{display:none}
+[data-p]{cursor:pointer;transition:opacity .25s}[data-p].dim{opacity:.13}
+#dw .pt.sel,#dw .pt.hot{filter:url(#glow)}#dw .pt.sel .pf{fill-opacity:.6;stroke-width:2.4}#dw .pt.hot .pf{fill-opacity:.9}
+.pill .pb{fill:#0b1318;fill-opacity:.9;stroke:var(--c);stroke-width:1.4}.pill .pc{fill:var(--c)}
+.pill .pn{fill:#061015;font-weight:700;text-anchor:middle;dominant-baseline:central}.pill .px{fill:#e8eef3;font-weight:600;dominant-baseline:central}
+.pill .ld{fill:none;stroke:var(--c);stroke-opacity:.75;stroke-width:1.2}.pill .ad{fill:var(--c)}
+.pill.sel .pb{fill:var(--c);fill-opacity:.26;stroke-width:2.6}.pill:hover .pb{stroke-width:2.4}.pill:focus{outline:none}.pill:focus-visible .pb{stroke:#fff;stroke-width:3}
+.sig{fill:none;stroke:var(--rehab);stroke-width:3.5;stroke-linecap:round;opacity:0;filter:url(#glow)}
+.tcap{position:relative;padding:2px 16px 8px;font-size:13px;color:#93a8b8}
+.tiles{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;padding:0 14px 16px}
+.tile{display:flex;flex-direction:column;gap:6px;min-height:44px;padding:8px 10px 10px;text-align:start;border-radius:10px;border:1px solid #23323c;background:rgba(9,15,19,.72);color:#e8eef3;cursor:pointer;transition:opacity .25s,border-color .2s,box-shadow .2s}
+.tile svg{width:100%;height:auto;display:block}.tile span{display:flex;gap:8px;align-items:center;font:600 14.5px/1.2 "IBM Plex Sans Condensed",sans-serif}
+.tile i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#061015;font:700 12px "IBM Plex Sans",sans-serif;font-style:normal}
+.tile:hover{border-color:#3a5060}.tile.sel{border-color:var(--c);background:rgba(20,32,40,.92)}.tile.hot{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 26px -4px var(--c)}
+.tile .tl{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tile .tf{fill:var(--c);fill-opacity:.14;stroke:var(--c);stroke-width:1.4}.tile .ts{fill:var(--c)}.tile .tm{fill:none;stroke:#93a8b8;stroke-width:1.3}.tile .tk{fill:#061015;stroke:var(--c);stroke-width:1.2}
+@media(min-width:700px){.plist{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:6px;margin-top:14px}
+.pl{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;text-align:start;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:15px}
+.pl .pn,.num{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);font:700 14px "IBM Plex Sans Condensed",sans-serif}
+.pl.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}.pl.sel .pn{background:var(--c);color:var(--bg)}
+.card{border:1px solid var(--ink);border-radius:6px;background:var(--bg);padding:20px}
+.ch{display:flex;gap:12px;align-items:flex-start}.ch .num{width:40px;height:40px;font-size:18px;background:var(--c);color:var(--bg);border:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--ink)) 16%,transparent)}
+dl{margin:14px 0 0}dt{font-size:13px;color:var(--mute);margin-top:12px}dd{margin:2px 0 0}
+abbr.tag{text-decoration:none;font-size:12px;font-weight:600;padding:1px 6px;border:1px solid var(--line);border-radius:4px;color:var(--mute);white-space:nowrap}
+.pn2{display:flex;gap:8px;margin-top:18px}.pn2 .btn{flex:1}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin-top:8px}
+.stg{min-height:58px;padding:8px 12px;text-align:start;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.stg b{display:block;font:600 17px "IBM Plex Sans Condensed",sans-serif}.stg span{font-size:13px;color:var(--mute)}
+.stg[aria-pressed=true]{border:2px solid var(--ink);background:var(--bg2)}
+.sd{margin-top:10px;padding:14px 16px;border:1px dashed var(--mute);border-radius:6px;font-size:15.5px}.sd p{margin:4px 0}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.two{grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr)}}
+.fig{position:relative;min-height:320px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
+.lwrap{position:relative;margin:26px 0 30px}.lbar{display:flex;height:38px;border:1px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--bg)}
+.seg2{flex:none;height:100%;opacity:.28;transition:opacity .2s}.seg2.on{opacity:1}
+.s0{background:var(--core)}.s1{background:var(--mute)}.s5{background:repeating-linear-gradient(45deg,var(--c) 0 6px,transparent 6px 11px);border-left:1px solid var(--ink)}
+.mk{position:absolute;top:-8px;height:54px;border-left:2px dashed var(--ink)}.mk span{position:absolute;top:58px;left:-1px;font-size:13px;white-space:nowrap;transform:translateX(-50%)}
+.lrows{display:grid;gap:2px;margin-top:6px}.lr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:4px;font-size:15px}
+.lr i{width:14px;height:14px;border-radius:3px}.lr b{font-weight:600;white-space:nowrap}.lr.on{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.big{font:700 clamp(32px,4vw,44px)/1 "IBM Plex Sans Condensed",sans-serif;white-space:nowrap}
+.verdict{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-top:6px}
+label.f{display:block;margin-top:14px;font-weight:500}label.f output{float:right;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.now{min-height:48px;margin-top:12px;font-size:15.5px}
+.state{border-radius:6px;padding:16px 18px;background:color-mix(in srgb,var(--c) 13%,var(--bg));border:1.5px solid var(--c)}
+.state .big{color:var(--c)}.alert{margin-top:10px;padding:10px 14px;border-radius:6px;border:1.5px solid var(--rehab);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{border-top:1px solid var(--ink);padding-top:6px}.stats b{display:block;font:600 22px "IBM Plex Sans Condensed",sans-serif;white-space:nowrap}.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+details{margin-top:14px;font-size:15px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-weight:600;font-size:13.5px;color:var(--mute);border-bottom:1.5px solid var(--ink)}td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr[data-b]{cursor:pointer}tbody tr[data-b]:hover{background:var(--bg2)}tfoot td{font-weight:700;border-top:1.5px solid var(--ink);border-bottom:0}
+.addr{display:inline-block;font-size:13px;padding:1px 7px;margin:2px 2px 2px 0;border:1px solid var(--line);border-radius:4px;white-space:nowrap}
+.safe{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:28px}
+.safe li{padding:12px 0;border-top:1px solid var(--line)}.safe b{display:block}
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1.5px solid var(--ink)}
+.tb div{padding:10px 14px;border:.75px solid var(--ink)}.tb span{display:block;font-size:13px;color:var(--mute)}.tb b{font:600 18px "IBM Plex Sans Condensed",sans-serif}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tfoot td::before{content:""}.stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:20px">
+ <div class="wrap">
+  <h1>Blueprint do protótipo: 15 peças em um circuito fechado</h1>
+  <p class="lead">Clique numa peça para ver o que faz, como liga e em que etapa entra. Mais abaixo, simule um passo do calcanhar ao pulso elétrico e veja o Fit decidir se o encaixe mudou.</p>
+  <p class="small">Sistema com nome a definir. Fit, Sense, Rehab e Twin são nomes de trabalho dos módulos.</p>
+  <div class="figs">
+   <div><b>15 peças</b><span>do sensor no encaixe ao painel clínico</span></div>
+   <div><b>&lt; 50 ms</b><span>do toque do calcanhar ao primeiro pulso</span></div>
+   <div><b>Nenhuma</b><span>eletrônica dentro do liner, só um alvo passivo</span></div>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Seções"><a href="#desenho">Desenho</a><a href="#passo">Um passo</a><a href="#fit">Fit</a><a href="#pinos">Pinos do hub</a><a href="#seguranca">Segurança</a></nav>
+
+<section class="band" id="desenho" style="padding-top:20px">
+ <div class="wrap sheet">
+  <div class="sa">
+   <div class="bar" role="group" aria-label="Filtrar por módulo">
+    <button class="chip" data-mod="all" aria-pressed="true">Tudo</button>
+    <button class="chip m-core" data-mod="core" aria-pressed="false">Núcleo</button>
+    <button class="chip m-fit" data-mod="fit" aria-pressed="false">Fit</button>
+    <button class="chip m-sense" data-mod="sense" aria-pressed="false">Sense</button>
+    <button class="chip m-rehab" data-mod="rehab" aria-pressed="false">Rehab</button>
+    <button class="chip m-twin" data-mod="twin" aria-pressed="false">Twin</button>
+   </div>
+   <div class="stage">
+    <div class="stbar"><h3>Vista lateral em camadas<span>Clique num rótulo, numa peça ou num cartão</span></h3>
+     <div class="lay" role="group" aria-label="Camadas visíveis"><button data-lay="skin" aria-pressed="true">Pele</button><button data-lay="mus" aria-pressed="true">Músculo</button><button data-lay="bone" aria-pressed="true">Osso</button><button data-lay="lin" aria-pressed="true">Liner</button><button data-lay="cab" aria-pressed="true">Cabos</button></div>
+    </div>
+    <svg id="dw" viewBox="0 0 600 820" role="img" aria-label="Perna com prótese transtibial em camadas: pele, músculo, osso, liner, encaixe, tubo e pé, com eletrodos, Fit pod, sensor distal, palmilha e hub">
+     <defs>
+      <linearGradient id="gFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="130"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="mFade" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="820"><rect width="600" height="820" fill="url(#gFade)"/></mask>
+      <linearGradient id="gBone" x1="0" x2="1"><stop offset="0" stop-color="#dfe9f5" stop-opacity=".12"/><stop offset=".5" stop-color="#f4f8fc" stop-opacity=".42"/><stop offset="1" stop-color="#dfe9f5" stop-opacity=".12"/></linearGradient>
+      <linearGradient id="gGloss" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".33" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+      <linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#5f6b77"/><stop offset=".32" stop-color="#eef3f7"/><stop offset=".55" stop-color="#aab4be"/><stop offset="1" stop-color="#4d5762"/></linearGradient>
+      <radialGradient id="gBase"><stop offset="0" stop-color="#8fe3ff" stop-opacity=".42"/><stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/></radialGradient>
+      <pattern id="carbon" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#141a20"/><rect width="3" height="3" fill="#2c353e"/><rect x="3" y="3" width="3" height="3" fill="#2c353e"/></pattern>
+      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <marker id="arw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9z" fill="#c3d0da"/></marker>
+     </defs>
+     <ellipse cx="318" cy="800" rx="210" ry="18" fill="url(#gBase)"/>
+     <ellipse cx="318" cy="800" rx="150" ry="9" fill="none" stroke="#8fe3ff" stroke-opacity=".35"/>
+     <ellipse cx="318" cy="800" rx="96" ry="5.5" fill="none" stroke="#8fe3ff" stroke-opacity=".2"/>
+     <g mask="url(#mFade)">
+      <g id="L-skin"><path class="skin" filter="url(#glow)" d="M214 10 C206 120 216 240 236 330 C238 350 238 360 238 370 C240 440 248 506 264 550 Q296 588 328 550 C344 506 352 440 354 370 C355 354 356 346 358 338 C372 300 386 200 386 120 C386 70 380 36 376 10 Z"/></g>
+      <g id="L-mus"><path class="mus" d="M330 24 C372 74 384 186 362 296 C356 318 350 326 344 324 C350 250 346 140 330 24 Z"/><path class="fib" d="M338 56 C360 116 364 206 352 292 M334 96 C350 156 352 226 346 306 M344 40 C370 100 376 190 360 280"/></g>
+      <g id="L-bone"><path class="bone" d="M282 10 C286 120 290 228 284 290 C276 308 280 334 298 340 C314 345 332 338 336 322 C340 306 326 294 318 288 C312 220 314 120 318 10 Z"/><ellipse class="bone" cx="348" cy="330" rx="8" ry="15" transform="rotate(-14 348 330)"/><path class="bone" d="M300 352 C302 332 336 332 338 352 C334 400 330 460 328 516 L306 520 C306 462 304 404 300 352 Z"/><path class="bone" d="M268 372 C272 366 282 366 284 374 C284 420 286 466 288 500 L278 502 C276 468 272 422 268 372 Z"/></g>
+     </g>
+     <g id="L-lin"><path class="lin" d="M226 300 C229 326 230 342 230 360 C232 438 240 512 258 560 Q296 606 334 560 C352 512 360 438 362 360 C363 342 367 320 373 300 Z"/></g>
+     <path class="sock" d="M378 326 Q300 336 218 380 C220 458 230 524 250 572 Q296 624 342 572 C362 524 370 446 378 326 Z"/>
+     <path class="gloss" d="M378 326 Q300 336 218 380 C220 458 230 524 250 572 Q296 624 342 572 C362 524 370 446 378 326 Z"/>
+     <path class="met" d="M282 598 L312 598 L308 618 L286 618 Z"/>
+     <rect class="met" x="288" y="618" width="18" height="112"/>
+     <rect class="met" x="282" y="724" width="30" height="12" rx="3"/>
+     
+     <path class="shoe" style="fill-opacity:.09" d="M236 742 C226 750 222 766 228 780 C231 787 238 790 248 790 L402 790 C418 790 426 783 420 774 C410 762 386 756 360 750 C336 744 318 736 314 728 L282 728 C276 734 254 738 236 742 Z"/><path class="keel" d="M296 730 C294 750 304 764 334 771 C364 777 392 779 412 781 L413 775 C393 773 366 771 338 765 C314 759 308 748 310 730 Z"/><path class="keel" d="M294 744 C280 756 262 766 244 771 L246 777 C266 772 284 762 298 752 Z"/>
+     <rect x="228" y="787" width="188" height="3" rx="1.5" fill="#c3d0da" fill-opacity=".35"/>
+     <g class="opt">
+      <text class="slb" x="158" y="222" text-anchor="end">Fêmur</text><path class="sld" d="M164 218 H284"/>
+      <text class="slb" x="158" y="350" text-anchor="end">Liner de silicone</text><path class="sld" d="M164 346 H229"/>
+      <text class="slb" x="158" y="410" text-anchor="end">Encaixe</text><path class="sld" d="M164 406 H219"/>
+      <text class="slb" x="158" y="680" text-anchor="end">Tubo</text><path class="sld" d="M164 676 H288"/>
+      <text class="slb" x="158" y="742" text-anchor="end">Pé protético</text><path class="sld" d="M164 738 H236 L256 768"/>
+      <text class="slb" x="442" y="246">Quadríceps</text><path class="sld" d="M436 242 H368"/>
+      <text class="slb" x="442" y="530">Tíbia</text><path class="sld" d="M436 526 L330 516"/>
+     </g>
+     <g class="pt m-fit" data-p="4"><rect class="pfo" x="271" y="431" width="56" height="62" rx="10"/></g>
+     <g class="pt m-fit" data-p="5"><path class="cab" d="M300 486 C306 532 318 600 324 638"/><rect class="pfd" x="278" y="438" width="42" height="48" rx="9"/><circle class="ring" cx="299" cy="460" r="13"/><circle class="ring" cx="299" cy="460" r="6.5"/><rect class="pfs" x="309" y="475" width="7" height="7" rx="1"/></g>
+     <g class="pt m-fit" data-p="6"><path class="cab" d="M312 588 C320 596 322 606 322 616"/><rect class="pfs" x="280" y="585" width="32" height="6" rx="2"/></g>
+     <g class="pt m-core" data-p="7"><path class="cab" d="M256 787 H298 C318 772 326 742 330 706"/><rect class="pfs" x="234" y="783" width="22" height="7" rx="2"/><rect class="pfs" x="288" y="783" width="14" height="7" rx="2"/><rect class="pfs" x="346" y="783" width="14" height="7" rx="2"/><rect class="pfs" x="394" y="783" width="12" height="7" rx="2"/></g>
+     <g class="pt m-core" data-p="8"><rect class="met" x="284" y="648" width="26" height="6" rx="2"/><rect class="met" x="284" y="692" width="26" height="6" rx="2"/><rect class="pfd" x="306" y="638" width="50" height="68" rx="12"/><rect class="pf" x="314" y="650" width="34" height="18" rx="3"/><circle class="pfs" cx="346" cy="694" r="3"/><path d="M364 641 a9 9 0 0 1 0 16 M370 635 a16 16 0 0 1 0 28" fill="none" stroke="var(--twin)" stroke-width="1.8" stroke-linecap="round"/></g>
+     <g class="pt m-core" data-p="9"><path class="cab2" d="M366 682 H586" marker-end="url(#arw)"/><rect class="pfs" x="356" y="676" width="10" height="12" rx="1.5"/></g>
+     <g class="pt m-sense" data-p="1"><path class="cab" d="M275 158 C318 150 362 160 396 176 M311 196 C342 190 372 182 396 176"/><circle class="pf" cx="262" cy="160" r="13"/><circle class="pfs" cx="262" cy="160" r="4"/><circle class="pf" cx="298" cy="198" r="13"/><circle class="pfs" cx="298" cy="198" r="4"/></g>
+     <g class="pt m-rehab" data-p="2"><path class="cab" d="M360 104 C378 124 388 150 396 176 M354 222 C372 206 386 190 396 176"/><rect class="pf" x="340" y="60" width="22" height="58" rx="7" transform="rotate(-6 351 89)"/><rect class="pf" x="334" y="200" width="22" height="50" rx="7" transform="rotate(-10 345 225)"/></g>
+     <g class="pt m-sense" data-p="3"><path class="pf" style="fill-opacity:.2" d="M226 262 Q300 274 384 260 L383 278 Q300 292 228 280 Z"/><rect class="pfs" x="246" y="265" width="20" height="14" rx="3"/></g>
+     <path class="cab2" d="M396 176 H586" marker-end="url(#arw)"/><circle cx="396" cy="176" r="4" fill="#c3d0da"/>
+     <path id="r1" class="sig" d="M245 787 H298 C318 772 326 742 330 706"/>
+     <path id="r2" class="sig" d="M366 682 H588"/>
+     <path id="r4" class="sig" d="M588 176 H396"/>
+     <g id="pills"></g>
+    </svg>
+    <div class="tcap">Fora do corpo: o cabo isolado sai do hub para o laboratório; o Bluetooth vai para o celular.</div>
+    <div class="tiles">
+     <button class="tile m-sense" data-p="10"><svg viewBox="0 0 160 84" aria-hidden="true"><rect class="tf" x="16" y="12" width="124" height="62" rx="6"/><path class="tl" d="M26 21H116" stroke-dasharray="2 4" stroke-width="3.5"/><rect class="tf" x="60" y="34" width="28" height="28" rx="2" style="fill-opacity:.45"/><rect class="tl" x="98" y="38" width="16" height="16" rx="1"/><rect class="tf" x="128" y="30" width="20" height="13" rx="2"/><rect class="tf" x="128" y="50" width="20" height="13" rx="2"/><path class="tm" d="M28 62h22M28 54h14"/></svg><span><i>10</i>Raspberry Pi 5</span></button>
+     <button class="tile m-sense" data-p="11"><svg viewBox="0 0 160 84" aria-hidden="true"><rect class="tf" x="24" y="8" width="112" height="70" rx="12"/><rect class="tk" x="36" y="18" width="62" height="32" rx="4"/><path class="tl" d="M40 40h8l3-12 3 20 3-8h8l3-12 3 20 3-8h12"/><circle class="ts" cx="46" cy="64" r="4.5"/><circle class="ts" cx="62" cy="64" r="4.5"/><circle class="ts" cx="78" cy="64" r="4.5"/><circle class="ts" cx="94" cy="64" r="4.5"/><circle class="tl" cx="117" cy="30" r="7"/><circle class="tl" cx="117" cy="54" r="5"/></svg><span><i>11</i>RehaMove3</span></button>
+     <button class="tile m-rehab" data-p="12"><svg viewBox="0 0 160 84" aria-hidden="true"><rect class="tf" x="14" y="22" width="58" height="50" rx="13"/><circle class="tl" cx="43" cy="47" r="12"/><path class="tl" d="M43 47l7-7"/><rect class="tf" x="84" y="14" width="64" height="62" rx="8"/><rect class="tk" x="92" y="22" width="48" height="20" rx="3"/><path class="tl" d="M98 32h8l3-6 3 12 3-6h20"/><circle class="tl" cx="103" cy="59" r="6.5"/><circle class="tl" cx="129" cy="59" r="6.5"/></svg><span><i>12</i>Pace XL e Neurodyn</span></button>
+     <button class="tile m-twin" data-p="13"><svg viewBox="0 0 160 84" aria-hidden="true"><rect class="tf" x="56" y="3" width="48" height="79" rx="10"/><rect class="tk" x="62" y="11" width="36" height="63" rx="4"/><circle cx="80" cy="32" r="11" fill="none" stroke="var(--fit)" stroke-width="3"/><path d="M75 32l4 4 6-8" fill="none" stroke="var(--fit)" stroke-width="2" stroke-linecap="round"/><rect class="ts" x="68" y="52" width="24" height="4" rx="2"/><rect class="ts" x="68" y="60" width="16" height="4" rx="2" opacity=".6"/></svg><span><i>13</i>App do usuário</span></button>
+     <button class="tile m-twin" data-p="14"><svg viewBox="0 0 160 84" aria-hidden="true"><rect class="tf" x="24" y="6" width="112" height="62" rx="5"/><path class="tf" d="M12 70h136l-8 8H20z"/><rect x="32" y="28" width="96" height="18" fill="var(--c)" fill-opacity=".12"/><polyline class="tl" points="34,42 46,38 58,41 70,36 82,39 94,28 106,24 118,22 128,20"/><path class="tm" d="M32 16h30"/></svg><span><i>14</i>Plataforma e painel</span></button>
+     <button class="tile m-fit" data-p="15"><svg viewBox="0 0 160 84" aria-hidden="true"><path class="tm" d="M36 22 L42 70 Q58 82 74 70 L80 22"/><path class="tf" d="M44 18 L48 64 Q58 74 68 64 L72 18 Z"/><rect class="tl" x="54" y="4" width="8" height="15"/><circle class="ts" cx="52" cy="38" r="5" opacity=".85"/><circle class="ts" cx="64" cy="38" r="5" opacity=".85"/><circle class="ts" cx="58" cy="54" r="5" opacity=".85"/><rect class="tl" x="98" y="34" width="42" height="13" rx="2"/><path class="tl" d="M140 40.5h10M98 40.5C88 40.5 80 38 69 38"/></svg><span><i>15</i>Fantoma de coto</span></button>
+    </div>
+   </div>
+  </div>
+  <div class="sb">
+   <h3 style="margin-top:22px;font-size:19px">Etapas de montagem</h3>
+   <div class="stages" id="stages" role="group" aria-label="Filtrar por etapa"></div>
+   <div class="sd" id="sd" aria-live="polite"></div>
+   <div class="plist" id="plist" aria-label="Lista de peças"></div>
+  </div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+ </div>
+</section>
+
+<section class="band alt" id="passo">
+ <div class="wrap">
+  <h2>Um passo, do calcanhar ao pulso, cabe em 50 ms se o RehaMove3 for rápido</h2>
+  <p>Até o estimulador, o pior caso soma 14,2 ms, dentro da meta de 20 ms. O que falta saber é quanto o RehaMove3 leva por dentro: isso se mede no P1b, sobre um resistor de 1 kΩ, nunca numa pessoa. Mova a hipótese e veja quando o requisito estoura.</p>
+  <div class="two" style="margin-top:18px">
+   <div>
+    <div class="bar">
+     <div class="seg" role="group" aria-label="Módulo estimulado"><button data-mode="rehab">Rehab</button><button data-mode="sense">Sense</button></div>
+     <button class="btn pri" id="play">Simular um passo</button>
+    </div>
+    <label class="f" for="rm">Latência interna do RehaMove3, hipótese <output id="rmo"></output></label>
+    <input type="range" id="rm" min="0" max="60" step="1" value="10">
+    <div class="verdict"><span class="big" id="tot"></span><span id="ver"></span></div>
+    <div class="lwrap"><div class="lbar" id="lbar"></div><div class="mk" style="left:25%"><span>20 ms meta</span></div><div class="mk" style="left:62.5%"><span>50 ms requisito</span></div></div>
+    <div class="lrows" id="lrows"></div>
+   </div>
+   <div>
+    <div class="fig" id="gfig" style="min-height:330px"><svg id="gs" aria-label="Um ciclo de marcha: carga no calcanhar e no antepé, eventos e estímulo"></svg></div>
+    <p class="now" id="now" aria-live="polite">Aperte “Simular um passo”: o sinal sai da palmilha, passa pelo hub e pela saída isolada, e chega ao estimulador.</p>
+    <p class="note">Curvas esquemáticas de um passo de cerca de 1,1 s, não medidas. Rehab segue Kim et al. 2026: rampa de 200 ms para subir e 300 ms para descer na fase de apoio. Sense segue a ideia de rajadas com largura de pulso proporcional à carga <abbr class="tag" title="Hipótese">HIP</abbr>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="fit">
+ <div class="wrap">
+  <h2>O Fit só avisa quando a mudança persiste e os sinais concordam</h2>
+  <p>O Fit compara cada sessão com o seu próprio normal (baseline das 10 primeiras sessões). Distância liner–encaixe e pressão distal precisam mudar juntas por três sessões seguidas. Suor ou temperatura fora da faixa calibrada levam a “inconclusivo”, e aí o sistema não sugere nada.</p>
+  <div class="two" style="margin-top:18px">
+   <div>
+    <div class="bar" id="presets" role="group" aria-label="Cenários">
+     <button class="btn" data-pre="0,32,0">Dia comum</button><button class="btn" data-pre="-3,32,0">Coto encolheu</button><button class="btn" data-pre="3,32,0">Edema</button><button class="btn" data-pre="0,38,0">Dia quente</button><button class="btn" data-pre="-3,36,1">Calor e suor</button>
+    </div>
+    <label class="f" for="fv">Variação de volume do coto <output id="fvo"></output></label>
+    <input type="range" id="fv" min="-5" max="5" step="0.5" value="-3">
+    <p class="note">A variação normal de um dia vai de −1,5% a +2% <abbr class="tag" title="Evidência publicada">EXT</abbr>. Por isso ±1% não deve disparar nada.</p>
+    <label class="f" for="ft">Temperatura na interface <output id="fto"></output></label>
+    <input type="range" id="ft" min="30" max="40" step="0.5" value="32">
+    <p class="note">Baseline a 32 °C; compensação térmica calibrada até 36 °C <abbr class="tag" title="Premissa">PREM</abbr>.</p>
+    <div class="bar"><span style="font-weight:500">Pele</span><div class="seg" role="group" aria-label="Pele"><button data-sw="0">Seca</button><button data-sw="1">Com suor</button></div><button class="btn" id="seed">Outra série de dados</button></div>
+    <details><summary>Como este modelo de brinquedo funciona</summary>
+     <p>Dados sintéticos, só para mostrar a lógica; não é o algoritmo validado. A condição escolhida vale a partir da sessão 19. Distância: 1,20 mm ± 0,065 mm por sessão, mais 0,08 mm para cada 1% de coto perdido e 0,04 mm por °C acima de 32 (deriva térmica). Pressão distal: sobe 4,5% para cada 1% de coto perdido. Suor multiplica o ruído por 2,5.</p>
+     <p>Cada sinal vira z robusto (mediana e MAD do baseline), suavizado por EWMA (λ = 0,3). Qualidade abaixo de 75% nas últimas três sessões dá inconclusivo. Distância com |z| acima de 2 por três sessões seguidas, com a pressão distal indo na mesma direção, dá mudança persistente; sem a pressão junto, inconclusivo. Valores <abbr class="tag" title="Premissa">PREM</abbr>, a calibrar no fantoma (P1).</p>
+    </details>
+   </div>
+   <div>
+    <div class="state" id="state"></div>
+    <div class="stats" id="stats"></div>
+    <div class="fig" id="ffig" style="min-height:280px"><svg id="fs" aria-label="Série de 30 sessões em z robusto contra o baseline"></svg></div>
+    <div class="legend"><span style="color:var(--fit)">● Distância por sessão</span><span style="color:var(--fit)">━ Distância suavizada</span><span>┅ Pressão distal suavizada</span><span>Faixa: ±2 z</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pinos">
+ <div class="wrap">
+  <h2>Pinos do hub: cinco grupos, sete chips num só barramento I²C</h2>
+  <p>XIAO nRF52840 Sense no P2. Na bancada (P0) use o nRF52840-DK, que tem mais pinos e depurador embutido; o XIAO precisa de uma sonda SWD.</p>
+  <table class="stack"><thead><tr><th>Pino</th><th>Tipo</th><th>Ligação</th><th>Taxa</th></tr></thead><tbody id="pins"></tbody></table>
+  <p class="note" style="margin-top:10px">Os endereços I²C prováveis não colidem, mas vêm de folhas de dados ainda não conferidas. Conferir antes de desenhar a placa.</p>
+ </div>
+</section>
+
+<section class="band alt" id="seguranca">
+ <div class="wrap">
+  <h2>O software nunca é a única barreira entre a pessoa e o estímulo</h2>
+  <ul class="safe" id="safe"></ul>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <div class="tb">
+   <div><span>Projeto</span><b>Sistema de encaixe, sensação e reabilitação (nome a definir)</b></div>
+   <div><span>Folha</span><b>Blueprint do protótipo, revisão v1</b></div>
+   <div><span>Data</span><b>8 de dezembro de 2026</b></div>
+   <div><span>Coordenação</span><b>João</b></div>
+  </div>
+  <p class="note" style="margin-top:14px">Legenda: <abbr class="tag" title="Evidência publicada">EXT</abbr> evidência publicada · <abbr class="tag" title="Hipótese">HIP</abbr> hipótese · <abbr class="tag" title="Meta de engenharia">META</abbr> meta de engenharia · <abbr class="tag" title="Premissa">PREM</abbr> premissa. Critérios numéricos de aceite são metas a revisar com o orientador. Nada de hardware antes de março de 2027.</p>
+ </div>
+</footer>
+
+<script>
+{
+const TT={EXT:'Evidência publicada',HIP:'Hipótese',META:'Meta de engenharia',PREM:'Premissa'};
+const tag=v=>v.replace(/(US\$|R\$|£) (?=\d)/g,'$1\u00a0').replace(/\[(EXT|HIP|META|PREM)\]/g,(m,t)=>`<abbr class="tag" title="${TT[t]}">${t}</abbr>`);
+const MN={core:'Núcleo',fit:'Fit',sense:'Sense',rehab:'Rehab',twin:'Twin'};
+const P=[
+{id:1,n:'Eletrodos do Sense',mod:['sense'],st:['P3'],where:'Coxa, no meio, face lateral.',does:'Devolvem a sensação do passo: rajadas elétricas na pele da coxa, sincronizadas ao contato do pé com o chão.',spec:'Dois eletrodos de hidrogel redondos (Axelgaard ValuTrode de 3,2, 5 ou 7 cm). Ponto de partida de Dietrich 2018: dois eletrodos de 50 mm no meio da coxa, a 45°, rajadas de 77 Hz por 12,9 ms, intensidade individual [EXT]. A informação vai na largura do pulso, que tem passo de 1 µs no RehaMove3.',link:'Cabo do estimulador certificado (RehaMove3). Não liga no hub.',risk:'Irritação de pele, e a maioria das amputações no Brasil é diabética. Comparação direta com o vibrotátil (peça 3); se o vibrotátil vencer, o Sense vira vibrotátil.'},
+{id:2,n:'Eletrodos do quadríceps',mod:['rehab'],st:['P3'],where:'Coxa, face anterior.',does:'FES do quadríceps na fase de apoio, para fortalecer o músculo enquanto a pessoa anda.',spec:'Retangulares de 5×9 ou 7,5×13 cm. Parâmetros de Kim et al. 2026 (preprint): 40 Hz, 45–126 µs, 35–80 mA, rampa de 200 ms para subir e 300 ms para descer, no mínimo 20 min por dia em casa [EXT].',link:'RehaMove3 no laboratório; Pace XL em casa.',risk:'Um caso de vermelhidão de pele no estudo de Kim. Exclusões na seção de segurança.'},
+{id:3,n:'Banda vibrotátil de controle',mod:['sense'],st:['P3'],where:'Coxa, acima da borda do encaixe.',does:'Braço de controle do Sense: a mesma informação do passo em vibração, para comparar com o estímulo elétrico.',spec:'Motor LRA C10-100 acionado por um DRV2605L no hub.',link:'Hub, barramento I²C (D4/D5), DRV2605L em 0x5A.',risk:'Fios incomodam no dia a dia: cabos curtos presos ao tubo.'},
+{id:4,n:'Alvo no liner',mod:['fit'],st:['P0','P1','P2','P3'],where:'Face externa do liner, atrás do Fit pod (contorno tracejado).',does:'Referência passiva que a bobina enxerga através da parede do encaixe. Nada eletrônico dentro do liner (decisão de projeto).',spec:'Fita de cobre no P0–P1; depois um disco de Ecoflex 00-50 com 70% de pó de NdFeB e 1 mm de espessura, como no artigo da Scuola Sant’Anna (Sensors 2026) [EXT].',link:'Nenhuma: é passivo.',risk:'Comece com cobre; o NdFeB só depois que o cobre provar o método.'},
+{id:5,n:'Fit pod',mod:['fit'],st:['P0','P1','P2','P3'],where:'Parede externa do encaixe.',does:'Mede a distância entre liner e encaixe e o pistonamento a cada passo, e a temperatura da interface.',spec:'Bobina LC enrolada à mão (28 mm, fio de 0,30 mm, capacitor de 181 pF) lida por um TI LDC1614: alcance de 0 a 7 mm e resolução de 0,01 a 0,02 mm perto do contato [EXT]. TMP117 para a temperatura, com atraso pela parede. Placa de avaliação no P0–P1; placa própria com bobina em PCB flexível antes do P2.',link:'Hub, I²C: LDC1614 em 0x2A a 100 Hz; TMP117 em 0x48 a 1 Hz.',risk:'Encaixe de fibra de carbono pode atrapalhar a leitura [HIP].'},
+{id:6,n:'Sensor distal',mod:['fit'],st:['P0','P1','P2','P3'],where:'Fundo do encaixe, entre liner e encaixe.',does:'Pressão no fundo do coto, normalizada pela carga do passo. Sobe quando o coto encolhe e afunda no encaixe.',spec:'FSR 402 nivelado sob uma camada fina, lido por um ADS1115 a 100 Hz.',link:'Hub, I²C: ADS1115 em 0x4A. O fio sai por um canal na parede.',risk:'Nada pode ficar saliente: o canal do fio precisa da aprovação do protesista.'},
+{id:7,n:'Palmilha com 4 sensores',mod:['core'],st:['P0','P1b','P2','P3'],where:'Dentro do sapato.',does:'Diz quando o pé toca, carrega e sai do chão. É a entrada do motor de eventos de marcha, que serve os três módulos.',spec:'FSR 406 no calcanhar; FSR 402 no meio do pé, na cabeça do 1º metatarso e no hálux, laminados numa palmilha fina de EVA.',link:'Hub, ADC interno D0–D3, divisor com 10 kΩ, 1 kHz por canal.',risk:'É o gatilho do estímulo: o evento do calcanhar precisa sair na UART em até 5 ms (aceite do P0) [META].'},
+{id:8,n:'Hub no tubo',mod:['core'],st:['P0','P1','P1b','P2','P3'],where:'Preso ao tubo da prótese.',does:'Lê todos os sensores, roda o motor de eventos, grava tudo no microSD e manda status pelo Bluetooth.',spec:'XIAO nRF52840 Sense com Zephyr; IMU LSM6DSV16X a 480 Hz; LiPo de 500 mAh com MAX17048; TMP117 do ambiente; microSD; caixa Hammond 1551RTBU (IP54) ou impressa em TPU 95A. Na bancada (P0) usa o nRF52840-DK.',link:'Centro de tudo: veja o mapa de pinos.',risk:'Metas do P2: 8 horas de bateria e duas semanas de uso sem falha [META].'},
+{id:9,n:'Saída isolada para o laboratório',mod:['core','sense','rehab'],st:['P0','P1b','P3'],where:'Do hub ao Raspberry Pi.',does:'Manda só o “quando” do estímulo. O “quanto” fica travado no estimulador pelo profissional.',spec:'UART a 1 Mbaud, só ida, através de um optoacoplador 6N137. O Bluetooth não entra no caminho do estímulo.',link:'Hub D6 (UART TX) → 6N137 → Raspberry Pi.',risk:'Isolamento entre a pessoa e a bancada é obrigatório.'},
+{id:10,n:'Raspberry Pi 5',mod:['sense','rehab'],st:['P1b','P3'],where:'Bancada do laboratório.',does:'Recebe o evento de marcha e dispara cada pulso no estimulador, registrando o carimbo de tempo de cada um.',spec:'C ou Python com ScienceMode e pyScienceMode (MIT), no modo de baixo nível. Calibração por otimização bayesiana com restrição (por exemplo BoTorch), sempre dentro da faixa travada.',link:'UART isolada na entrada; USB isolado para o RehaMove3.',risk:'A biblioteca de RehaMove3 da Universidade de Chicago é só para uso não comercial.'},
+{id:11,n:'Hasomed RehaMove3',mod:['sense','rehab'],st:['P1b','P3'],where:'Bancada do laboratório.',does:'Estimulador certificado que gera os pulsos do Sense e da FES no laboratório. Nenhum estimulador feito pela equipe toca pessoas.',spec:'4 canais, 0–130 mA em passos de 0,5 mA, pulso de 10 µs a 4 ms em passos de 1 µs, 1–500 Hz, bateria. CE classe IIa; testa a resistência do eletrodo antes de cada pulso [EXT].',link:'USB isolado vindo do Raspberry Pi; cabos para os eletrodos 1 e 2.',risk:'Latência interna desconhecida: medir no P1b. Só tem CE, sem ANVISA: consultar CEP e ANVISA antes de comprar (RDC 837/2023).'},
+{id:12,n:'Estimuladores de casa',mod:['rehab'],st:['P3'],where:'Casa do paciente.',does:'Levam o Rehab para casa sem ligação com o hub: FES na marcha e NMES guiada pelo app.',spec:'ODFS Pace XL: 10–100 mA, 0–365 µs, 10–60 Hz, chave de calcanhar própria, CE e FDA classe II. Ibramed Neurodyn Portable: 2 canais, FES e TENS, ANVISA 10360319018.',link:'Nenhuma: o app só guia a sessão e registra.',risk:'Sem API: os dados de casa vêm do app e da palmilha, não do estimulador.'},
+{id:13,n:'App do usuário',mod:['twin'],st:['P2','P3'],where:'Celular.',does:'Mostra o estado do encaixe em palavras simples, guia sessões de NMES, aplica questionários e escaneia o coto.',spec:'Flutter, BLE, funciona offline. Socket Comfort Score e dor de 0 a 10. Escaneamento com Polycam ou Luma (viés de volume de 1% a 3%) e um objeto de referência de 60 mm [EXT]; a malha é alinhada ao modelo médio do OpenLimbTT.',link:'Bluetooth com o hub (status e download).',risk:'Evitar o Meshroom, que errou 22% do volume [EXT].'},
+{id:14,n:'Plataforma e painel clínico',mod:['twin'],st:['P2','P3'],where:'Nuvem.',does:'Guarda as séries por passo, compara com o baseline e entrega ao protesista um relatório de uma página.',spec:'Postgres com autenticação e armazenamento (por exemplo Supabase); identidade separada das séries; exportação FHIR e PDF; painel em Next.js.',link:'Sincroniza com o app.',risk:'LGPD desde o desenho: dado de saúde é sensível.'},
+{id:15,n:'Fantoma de coto',mod:['fit'],st:['P1'],where:'Bancada, sem pessoas.',does:'Testa o Fit sem pessoas, com verdade de referência: muda o volume do “coto” e confere se o sensor percebe.',spec:'Cópia do coto de Phillips et al. 2025: tíbia e fíbula impressas, silicone (VytaFlex ou Dragon Skin com Ecoflex 00-30), 3 bolsas de TPU de 60 mL com seringas, atuador linear e Arduino, variando cerca de ±5% [EXT]. Encaixes de PETG e de fibra de carbono; carga cíclica de 800 N a 1 Hz.',link:'Hub (ou DK) lendo o Fit pod montado no encaixe de teste.',risk:'Não há bancada completa publicada como projeto aberto: publicar a nossa vira contribuição (estudo E1).'}];
+const S=[
+{k:'P0',n:'Mesa',when:'mar–abr/2027',built:'nRF52840-DK, FSRs, IMU, LDC1614EVM, bobina enrolada e alvo de cobre num estágio com relógio comparador.',test:'LDC lê de 0 a 7 mm com resolução de 0,05 mm ou melhor; evento do FSR sai na UART em até 5 ms; 1 hora de gravação sem perda.',cep:'Não'},
+{k:'P1',n:'Fantoma',when:'abr–jul/2027',built:'Coto simulado, encaixes de PETG e de carbono, carga cíclica e bake-off: cobre × NdFeB, LDC1614 × Hall TMAG5273, PETG × carbono.',test:'Detecta ±3% de volume e 1 mm de pistonamento com ICC ≥ 0,9 em cinco colocadas; separa o efeito da temperatura.',cep:'Não'},
+{k:'P1b',n:'Estímulo em bancada',when:'mai–jul/2027',built:'Raspberry Pi e RehaMove3 (ou estimulador aberto) sobre resistor de 1 kΩ.',test:'Menos de 50 ms do FSR ao pulso; 10 mil gatilhos sem pulso perdido ou extra.',cep:'Não'},
+{k:'P2',n:'Vestível',when:'ago/2027 em diante',built:'Hub no tubo com XIAO, placa própria do LDC1614 e Fit pod no encaixe real.',test:'8 horas de bateria; protesista aprova que nada fica saliente; eventos de marcha com F1 ≥ 0,95 contra referência; duas semanas sem falha.',cep:'Sim: estudo observacional E3, sem estímulo'},
+{k:'P3',n:'Estímulo com pessoas',when:'2028',built:'Sense com RehaMove3 no laboratório; Rehab com Pace XL e Neurodyn em casa.',test:'Nenhum evento adverso grave; adesão ≥ 80%; sinal de efeito em dor, simetria ou volume.',cep:'Sim, com parceiro clínico'}];
+const PILL=[[1,'l',160,249,160],[3,'l',272,226,272],[4,'l',462,271,462],[6,'l',588,280,588],[7,'l',786,234,786],[2,'r',90,362,90],[5,'r',462,320,462],[9,'r',682,null,null],[8,'r',750,356,700]];
+const PINS=[['D0–D3','ADC interno','4 FSRs da palmilha, divisor com 10 kΩ','1 kHz por canal'],['D4/D5','I²C','<span class="addr">LDC1614 0x2A</span><span class="addr">TMP117 0x48 e 0x49</span><span class="addr">ADS1115 0x4A</span><span class="addr">LSM6DSV16X 0x6A</span><span class="addr">DRV2605L 0x5A</span><span class="addr">MAX17048 0x36</span>','LDC 100 Hz; IMU 480 Hz; temperatura 1 Hz; distal 100 Hz'],['D6','UART TX','Eventos de marcha → 6N137 → Raspberry Pi','1 Mbaud, só ida'],['D7','Saída digital','Chip select do microSD','—'],['D8–D10','SPI','microSD','Gravação bruta durante as sessões']];
+const SAFE=[['Só o “quando” sai do software.','O “quanto” (intensidade máxima) fica travado no estimulador pelo profissional.'],['Nenhum estimulador próprio em pessoas.','Na primeira geração, só equipamentos certificados tocam pessoas.'],['Nenhum eletrodo dentro do liner.','Decisão de projeto para a primeira geração.'],['Isolamento em toda a cadeia.','Bateria ou conversor isolado, gatilho por optoacoplador, USB do RehaMove3 isolado.'],['Pulsos bifásicos simétricos.','Carga balanceada e capacitor de bloqueio de corrente contínua.'],['Impedância antes de cada pulso.','Mais limitador de corrente e watchdog que desliga a saída se o controlador travar. Queimaduras vêm quase sempre de mau contato do eletrodo.'],['Parada de emergência física.','No circuito de alta tensão, fora do software.'],['Análise de risco pela IEC 60601-2-10.','Obrigatória acima de 10 mA ou de 2 mA/cm² por eletrodo; eletrodo pequeno aumenta a densidade de corrente.'],['Bluetooth fora do caminho do estímulo.','Serve só para status e download.'],['Exclusões dos estudos.','Marca-passo ou implante eletrônico, gravidez, ferida ou fratura não consolidada, câncer, pele inflamada ou infectada, flebite ou varizes, doença cardiovascular descontrolada, lesão de pele no coto e sensibilidade reduzida no local.']];
+const LAT=[['FSR a 1 kHz e limiar com histerese',5,'até 5 ms'],['Lógica do motor de eventos',1,'menos de 1 ms'],['UART a 1 Mbaud pelo 6N137',0.2,'menos de 0,2 ms'],['Raspberry Pi e comando ScienceMode',5,'1 a 5 ms'],['USB com o FTDI em 1 ms',3,'1 a 3 ms']];
+const NOW=['O calcanhar toca o chão e o FSR passa do limiar.','O motor de eventos marca “contato” no hub.','O evento sai pela UART isolada (6N137).','O Raspberry Pi manda o comando ScienceMode.','O comando chega ao RehaMove3 pelo USB isolado.','O RehaMove3 gera o primeiro pulso nos eletrodos.'];
+const RATE=5.7081,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(x,d=1)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const st={part:5,mod:'all',stage:null,cur:'USD',mode:'rehab',rm:10,v:-3,t:32,sw:0,seed:7};
+try{const s=JSON.parse(localStorage.getItem('bp-proto-v1')||'{}');if(P[s.part-1])st.part=s.part;if(s.cur==='BRL')st.cur='BRL';if(s.mode==='sense')st.mode='sense'}catch(e){}
+const save=()=>{try{localStorage.setItem('bp-proto-v1',JSON.stringify({part:st.part,cur:st.cur,mode:st.mode}))}catch(e){}};
+const dw=$('#dw');
+$('#plist').innerHTML=P.map(p=>`<button class="pl m-${p.mod[0]}" data-p="${p.id}"><span class="pn">${p.id}</span>${p.n}</button>`).join('');
+const SHORT={1:'Eletrodos Sense',2:'Eletrodos FES',3:'Banda vibrotátil',4:'Alvo no liner',5:'Fit pod',6:'Sensor distal',7:'Palmilha',8:'Hub',9:'Saída isolada'};P.forEach(p=>p.short=SHORT[p.id]||p.n);
+function marks(){$$('[data-p]').forEach(e=>{const p=P[e.dataset.p-1];e.classList.toggle('sel',+e.dataset.p===st.part);e.classList.toggle('dim',!((st.mod==='all'||p.mod.includes(st.mod))&&(!st.stage||p.st.includes(st.stage))))})}
+let compact=null,lastK=0;
+function pills(k){const c=k<.8,r=Math.min(26,13/k);$('#pills').innerHTML=PILL.map(([id,sd,y,ax,ay])=>{const p=P[id-1],L=sd==='l';let g='',x0;
+ if(c){const cx=id===9?512:L?136:462;x0=L?cx+r:cx-r;g=`<circle class="pc" cx="${cx}" cy="${y}" r="${r}"/><text class="pn" x="${cx}" y="${y}" style="font-size:${(r*.95).toFixed(1)}px">${id}</text>`}
+ else{const x=L?16:436;x0=L?164:436;g=`<rect class="pb" x="${x}" y="${y-15}" width="148" height="30" rx="15"/><circle class="pc" cx="${x+15}" cy="${y}" r="11"/><text class="pn" x="${x+15}" y="${y}" style="font-size:12.5px">${id}</text><text class="px" x="${x+32}" y="${y}" style="font-size:14px">${p.short}</text>`}
+ const ld=ax==null?'':`<path class="ld" d="M${x0} ${y} H${L?ax-14:ax+14} L${ax} ${ay}"/><circle class="ad" cx="${ax}" cy="${ay}" r="3"/>`;
+ return `<g class="pill m-${p.mod[0]}" data-p="${id}" tabindex="0" role="button" aria-label="Peça ${id}: ${p.n}">${ld}${g}</g>`}).join('');dw.classList.toggle('compact',c);marks()}
+const roDw=new ResizeObserver(()=>{const k=Math.min(dw.clientWidth/600,dw.clientHeight/820)||1;if((k<.8)!==compact||Math.abs(k-lastK)>.04){compact=k<.8;lastK=k;pills(k)}});roDw.observe(dw);
+$$('[data-lay]').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$({skin:'#L-skin',mus:'#L-mus',bone:'#L-bone',lin:'#L-lin',cab:'#dw .cab,#dw .cab2'}[b.dataset.lay]).forEach(e=>e.classList.toggle('off',!on))}));
+function card(){const p=P[st.part-1];const c=$('#card');c.className='card m-'+p.mod[0];
+ const rows=[['Onde fica',p.where],['O que faz',p.does],['Peça e especificação',p.spec],['Liga em',p.link],['Cuidado',p.risk]].filter(r=>r[1]);
+ c.innerHTML=`<div class="ch"><span class="num">${p.id}</span><div><h3>${p.n}</h3><div class="tags">${p.mod.map(m=>`<span class="tg m-${m}">${MN[m]}</span>`).join('')}<span class="tg">Entra em ${p.st.join(', ')}</span></div></div></div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${tag(v)}</dd>`).join('')}</dl><div class="pn2"><button class="btn" data-step="-1">Peça anterior</button><button class="btn" data-step="1">Próxima peça</button></div>`;}
+function sel(id,scroll){st.part=id;save();$$('[data-p]').forEach(e=>e.classList.toggle('sel',+e.dataset.p===id));card();
+ if(scroll&&innerWidth<960)$('#card').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}
+function filt(){$$('[data-p]').forEach(e=>{const p=P[e.dataset.p-1];const on=(st.mod==='all'||p.mod.includes(st.mod))&&(!st.stage||p.st.includes(st.stage));e.classList.toggle('dim',!on)});
+ $$('[data-mod]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mod===st.mod));
+ $$('.stg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.stage));
+ const s=S.find(x=>x.k===st.stage);
+ $('#sd').innerHTML=s?`<p><b>${s.k} · ${s.n}</b>, ${s.when}. ${s.built}</p><p><b>Teste de aceite</b> <abbr class="tag" title="Meta de engenharia">META</abbr>: ${s.test}</p><p><b>Precisa de CEP?</b> ${s.cep}.</p>`:'<p>Cinco etapas, cada uma com um teste que precisa passar antes da próxima. Escolha uma para ver o que se monta e quais peças entram; as outras ficam apagadas no desenho.</p>';}
+$('#stages').innerHTML=S.map(s=>`<button class="stg" data-k="${s.k}" aria-pressed="false"><b>${s.k}</b><span>${s.n} · ${s.when}</span></button>`).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-mod],.stg,[data-step],[data-b]');if(!t)return;
+ if(t.dataset.mod){st.mod=t.dataset.mod;filt()}else if(t.classList.contains('stg')){st.stage=st.stage===t.dataset.k?null:t.dataset.k;filt()}
+ else if(t.dataset.step){sel((st.part-1+ +t.dataset.step+15)%15+1)}else if(t.dataset.b){sel(+t.dataset.b);$('#desenho').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+ else sel(+t.dataset.p,true)});
+dw.addEventListener('keydown',e=>{const g=e.target.closest('.pill');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel(+g.dataset.p,true)}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(!e.target.closest('#desenho'))return;e.preventDefault();sel((st.part-1+(e.key==='ArrowRight'?1:14))%15+1)}});
+/* um passo */
+const gs=$('#gs');let ph=-1,lit=-1;
+const bump=(t,a,b)=>t<=a||t>=b?0:Math.sin(Math.PI*(t-a)/(b-a))**1.4;
+const total=()=>LAT.reduce((a,r)=>a+r[1],0)+st.rm;
+function drawG(){const W=gs.clientWidth,H=gs.clientHeight;if(!W)return;const n=W<520,pl=n?66:110,pr=12,ax=H-24,lh=(ax-8)/4,X=t=>pl+t/1.1*(W-pl-pr),lat=total()/1000,col=st.mode==='rehab'?'var(--rehab)':'var(--sense)';
+ const lane=(i,f,c,fill)=>{let d='';for(let k=0;k<=160;k++){const t=k/160*1.1;d+=(k?'L':'M')+X(t).toFixed(1)+' '+(8+lh*(i+.86)-f(t)*lh*.7).toFixed(1)}return fill?`<path d="${d}L${X(1.1)} ${8+lh*(i+.86)}L${X(0)} ${8+lh*(i+.86)}Z" fill="${c}" opacity=".22"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`:`<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`};
+ const L=n?['Calcanhar','Antepé','Eventos',st.mode==='rehab'?'FES':'Sense']:['Calcanhar','Antepé','Eventos',st.mode==='rehab'?'FES quadríceps':'Sense na coxa'];
+ let s=L.map((l,i)=>`<line x1="${pl}" x2="${W-pr}" y1="${8+lh*(i+.86)}" y2="${8+lh*(i+.86)}" stroke="var(--line)"/><text x="8" y="${8+lh*(i+.62)}">${l}</text>`).join('');
+ s+=[[0.012,'contato'],[0.30,n?'apoio':'apoio médio'],[0.66,'saída']].map(([t,l])=>`<line x1="${X(t)}" x2="${X(t)}" y1="6" y2="${ax}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${X(t)+4}" y="${8+lh*2.55}" style="fill:var(--ink)">${l}</text>`).join('');
+ s+=lane(0,t=>bump(t,0,.36),'var(--core)',1)+lane(1,t=>bump(t,.16,.66)*.95,'var(--core)',1);
+ if(st.mode==='rehab')s+=lane(3,t=>t<lat?0:Math.max(0,Math.min(1,(t-lat)/.2,t<.36?1:1-(t-.36)/.3)),col,1);
+ else{for(let t=lat;t<.66;t+=.025){const v=Math.min(1,bump(t,0,.36)+bump(t,.16,.66)*.95)*.85+.15;s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${8+lh*3.86}" y2="${8+lh*3.86-v*lh*.7}" stroke="${col}" stroke-width="3"/>`}}
+ s+=`<line x1="${pl}" x2="${W-pr}" y1="${ax}" y2="${ax}" stroke="var(--ink)"/>`+[[0,'0 s'],[.5,'0,5 s'],[1,'1 s']].map(([t,l])=>`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${l}</text>`).join('');
+ if(ph>=0)s+=`<line x1="${X(ph)}" x2="${X(ph)}" y1="2" y2="${ax}" stroke="${col}" stroke-width="2.5"/>`;
+ gs.innerHTML=s;}
+const roG=new ResizeObserver(drawG);roG.observe($('#gfig'));
+function lat(){const T=total(),c=st.mode==='rehab'?'m-rehab':'m-sense';$('#rmo').textContent=st.rm+' ms';$('#tot').textContent=fmt(T)+' ms';
+ $('#ver').textContent=T<50?`dentro do requisito, com folga de ${fmt(50-T)} ms`:`estoura o requisito de 50 ms em ${fmt(T-50)} ms: trocar pelo Digitimer DS5 com entrada analógica`;
+ const segs=[...LAT.map(r=>r[1]),st.rm];
+ $('#lbar').className='lbar '+c;$('#lbar').innerHTML=segs.map((v,i)=>`<div class="seg2 ${i===5?'s5':i%2?'s1':'s0'}${lit<0||i<=lit?' on':''}" style="width:${v/80*100}%" title="${i<5?LAT[i][0]:'RehaMove3 por dentro'}"></div>`).join('');
+ $('#lrows').innerHTML=[...LAT,['RehaMove3 por dentro, a medir',st.rm,st.rm+' ms (hipótese)']].map((r,i)=>`<div class="lr ${c}${i===lit?' on':''}"><i class="${i===5?'s5':i%2?'s1':'s0'}"></i><span>${r[0]}</span><b>${r[2]}</b></div>`).join('');
+ $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));}
+const R=['#r1','#r2','#r4'].map(s=>$(s)),WIN=[[0,1],[2,3],[5,6]];R.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;p._l=l});
+const HOT=[[7],[8],[9],[10],[11],[]];let raf=0;
+function hot(i){$$('.hot').forEach(e=>e.classList.remove('hot'));const ids=i===5?[st.mode==='rehab'?2:1,11]:HOT[i]||[];ids.forEach(id=>$$(`#dw .pt[data-p="${id}"],.tile[data-p="${id}"]`).forEach(g=>g.classList.add('hot')))}
+function sig(p){R.forEach((r,j)=>{r.style.opacity=p<0?0:1;r.style.stroke=st.mode==='rehab'?'var(--rehab)':'var(--sense)';if(p>=0){const[a,b]=WIN[j];r.style.strokeDashoffset=r._l*(1-Math.max(0,Math.min(1,(p-a)/(b-a))))}})}
+function play(){cancelAnimationFrame(raf);const A=2600,B=2400;
+ if(reduce){lit=5;ph=1.1;hot(5);sig(6);lat();drawG();$('#now').textContent=NOW[5]+' '+tail();return}
+ const t0=performance.now();const f=now=>{const e=now-t0;
+  if(e<A){const i=Math.min(5,Math.floor(e/A*6));if(i!==lit){lit=i;hot(i);lat();$('#now').textContent=NOW[i]}sig(e/A*6);ph=0}
+  else{if(lit!==6){lit=6;lat();$('#now').textContent=tail()}ph=Math.min(1.1,(e-A)/B*1.1)}
+  drawG();if(e<A+B)raf=requestAnimationFrame(f);else{setTimeout(()=>{hot(-1);sig(-1)},1800)}};raf=requestAnimationFrame(f)}
+const tail=()=>st.mode==='rehab'?'Na fase de apoio, a FES do quadríceps sobe em 200 ms e desce em 300 ms até o pé sair do chão.':'Na fase de apoio, as rajadas na coxa ficam mais largas quando a carga no pé sobe.';
+$('#play').addEventListener('click',play);
+$('#rm').addEventListener('input',e=>{st.rm=+e.target.value;lit=-1;lat();drawG()});
+$$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{st.mode=b.dataset.mode;save();lit=-1;ph=-1;lat();drawG()}));
+/* Fit */
+let ND=[],NP=[];
+function noise(seed){let a=seed>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const g=()=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());const nz=a=>{const m=a.reduce((x,y)=>x+y)/a.length,s=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);return a.map(x=>(x-m)/s)};ND=nz(Array.from({length:30},g));NP=nz(Array.from({length:30},g))}
+const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function model(){const {v,t,sw}=st,d=[],p=[],q=[];
+ for(let i=0;i<30;i++){const af=i>=18,k=af&&sw?2.5:1;d.push(1.2+ND[i]*.065*k+(af?-.08*v+.04*(t-32):0));p.push(1+NP[i]*.05*k+(af?-.045*v:0));q.push(af?Math.max(0,100-(sw?30:0)-Math.max(0,t-36)*12):100)}
+ const z=a=>{const b=a.slice(0,10),m=med(b),s=Math.max(1e-3,1.4826*med(b.map(x=>Math.abs(x-m))));return a.map(x=>(x-m)/s)};
+ const zd=z(d),zp=z(p),ew=a=>{let e=0;return a.map((x,i)=>i<10?null:(e=.3*x+.7*e))};const ed=ew(zd),ep=ew(zp);
+ let streak=0;for(let i=29;i>=10&&Math.abs(ed[i])>2;i--)streak++;
+ const qa=(q[27]+q[28]+q[29])/3,dz=ed[29],pz=ep[29];let s,c,txt,dir='';
+ if(qa<75){s='Inconclusivo';c='m-core';txt='A qualidade do sinal está baixa (suor ou temperatura fora da faixa calibrada). O sistema não conclui nada hoje e não sugere ação.'}
+ else if(streak>=3&&Math.sign(pz)===Math.sign(dz)&&Math.abs(pz)>1){s='Mudança persistente';c='m-rehab';dir=dz>0?'folga':'aperto';
+  txt=dz>0?`Há ${streak} sessões a distância liner–encaixe está acima do seu normal, e a pressão no fundo subiu junto. Combina com coto menor. O app sugeriria avaliar uma meia a mais e avisar o protesista se continuar [HIP].`:`Há ${streak} sessões a distância liner–encaixe está abaixo do seu normal, e a pressão no fundo caiu junto. Combina com coto maior, como edema. O app sugeriria avisar o protesista [HIP].`}
+ else if(streak>=3){s='Inconclusivo';c='m-core';txt='A distância mudou, mas a pressão distal não acompanhou. Pode ser deriva térmica ou o liner colocado de outro jeito. Sem conclusão; mede de novo amanhã.'}
+ else{s='Estável';c='m-fit';txt=streak?`O encaixe está dentro do seu normal. Em observação: ${streak} de 3 sessões acima do limite.`:'O encaixe está dentro do seu normal. O app não sugere nada.'}
+ return{zd,ed,ep,q,qa,streak,s,c,txt,dir,dz,pz}}
+const fs=$('#fs');let M=null;
+function drawF(){const W=fs.clientWidth,H=fs.clientHeight;if(!W||!M)return;const n=W<520,pl=34,pr=10,pt=22,pb=24,X=i=>pl+(i-.5)/30*(W-pl-pr),Y=z=>pt+(6-Math.max(-6,Math.min(6,z)))/12*(H-pt-pb);
+ let s=`<rect x="${X(.5)}" y="${pt}" width="${X(10.5)-X(.5)}" height="${H-pt-pb}" fill="var(--line)" opacity=".45"/><rect x="${pl}" y="${Y(2)}" width="${W-pl-pr}" height="${Y(-2)-Y(2)}" fill="var(--bg2)" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+ s+=(n?[-2,0,2]:[-4,-2,0,2,4]).map(z=>`<text x="${pl-6}" y="${Y(z)+4}" text-anchor="end">${z}</text>`).join('')+`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>`;
+ s+=`<text x="${X(1)}" y="${pt-7}">baseline</text><line x1="${X(18.5)}" x2="${X(18.5)}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${X(18.5)+4}" y="${pt-7}">condição</text>`;
+ s+=[1,10,19,30].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${i}</text>`).join('');
+ const path=a=>a.map((z,i)=>z==null?'':`${i>10?'L':'M'}${X(i+1).toFixed(1)} ${Y(z).toFixed(1)}`).join('');
+ s+=M.zd.map((z,i)=>`<circle cx="${X(i+1)}" cy="${Y(z)}" r="3.2" fill="var(--fit)" opacity="${M.q[i]<75?.3:.6}"/>`).join('');
+ s+=`<path d="${path(M.ep)}" fill="none" stroke="var(--core)" stroke-width="1.8" stroke-dasharray="6 4"/><path d="${path(M.ed)}" fill="none" stroke="var(--fit)" stroke-width="2.4"/>`;
+ fs.innerHTML=s}
+const roF=new ResizeObserver(drawF);roF.observe($('#ffig'));
+function fit(){M=model();$('#fvo').textContent=(st.v>0?'+':'')+fmt(st.v)+'%';$('#fto').textContent=fmt(st.t)+' °C';$('#fv').value=st.v;$('#ft').value=st.t;
+ $$('[data-sw]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sw===st.sw));
+ const al=st.t>=35&&st.sw?'<div class="alert"><b>Alerta de pele:</b> encaixe quente e úmido. Mesmo sem conclusão sobre o encaixe, o app avisaria para secar o liner e checar a pele <abbr class="tag" title="Hipótese">HIP</abbr>.</div>':'';
+ $('#state').className='state '+M.c;$('#state').innerHTML=`<div class="big">${M.s}${M.dir?': '+M.dir:''}</div><p style="margin:8px 0 0">${tag(M.txt)}</p>`+al;
+ $('#stats').innerHTML=[[fmt(M.dz)+' z','distância, suavizada'],[fmt(M.pz)+' z','pressão distal, suavizada'],[Math.round(M.qa)+'%','qualidade do sinal'],[String(M.streak),'sessões seguidas acima de 2 z (precisa de 3)']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');drawF()}
+$('#fv').addEventListener('input',e=>{st.v=+e.target.value;fit()});$('#ft').addEventListener('input',e=>{st.t=+e.target.value;fit()});
+$$('[data-sw]').forEach(b=>b.addEventListener('click',()=>{st.sw=+b.dataset.sw;fit()}));
+$$('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const[v,t,w]=b.dataset.pre.split(',').map(Number);Object.assign(st,{v,t,sw:w});fit()}));
+$('#seed').addEventListener('click',()=>{st.seed+=1;noise(st.seed);fit()});
+/* pinos, segurança */
+$('#pins').innerHTML=PINS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+$('#safe').innerHTML=SAFE.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
+noise(st.seed);sel(st.part);filt();lat();fit();
+}
+</script>
+</body>
+</html>
