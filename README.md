@@ -48,19 +48,6 @@ Na simulação, o detector acha todos os passos. O atraso de cerca de 65 ms no c
 - Nenhum estimulador próprio e nenhum eletrodo dentro do liner na primeira geração.
 - Nenhum teste em pessoas sem bancada aprovada, parceiro clínico e comitê de ética.
 
-## Roadmap
-
-| Etapa | Quando | O quê |
-| --- | --- | --- |
-| Fase 0 | até mar/2027 | Software, simulação e documentação |
-| P0 · Mesa | mar–abr/2027 | Hub e sensores na bancada |
-| P1 · Fantoma | abr–jul/2027 | Coto simulado para validar o Fit |
-| P2 · Vestível | ago/2027 em diante | Kit no corpo, sem estímulo |
-| P3 | 2028 | Estímulo com pessoas, com parceiro clínico |
-
-## Equipe
-
-Coordenação: João. Projeto de longo prazo ligado à graduação em Engenharia de Computação no Inteli, com colaboração de estudantes de mecânica, mecatrônica e software.
 
 ## English summary
 
